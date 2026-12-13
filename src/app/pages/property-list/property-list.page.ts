@@ -6,6 +6,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { catchError, forkJoin, of } from 'rxjs';
 import { CategoryQueryMapper } from '../../core/api/category-query-mapper';
 import {
+  AgencyProfile,
   PriceRange,
   PropertyCategory,
   PropertyFilterDefinition,
@@ -33,6 +34,7 @@ export class PropertyListPage {
   private searchTimer?: ReturnType<typeof setTimeout>;
   private currentRangeContext = '';
 
+  agency: AgencyProfile | null = null;
   categories: PropertyCategory[] = [];
   categoryRoots: CategoryNode[] = [];
   filterDefinitions: PropertyFilterDefinition[] = [];
@@ -65,7 +67,9 @@ export class PropertyListPage {
     forkJoin({
       categories: this.api.getCategories().pipe(catchError(() => of(null))),
       filters: this.api.getFilters().pipe(catchError(() => of(null))),
-    }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ categories, filters }) => {
+      agency: this.api.getAgency().pipe(catchError(() => of(null))),
+    }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ categories, filters, agency }) => {
+      if (agency) this.agency = agency;
       this.categoryLoading = false;
       if (categories) {
         this.categories = categories;

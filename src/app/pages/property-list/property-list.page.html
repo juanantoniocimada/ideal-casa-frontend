@@ -148,7 +148,16 @@
         <p class="contact-eyebrow">¿Buscas vivienda en Ronda?</p>
         <h2>Estamos aquí para ayudarte</h2>
         <p>Consulta con Ideal Casa para recibir información sobre los inmuebles disponibles.</p>
-        <span class="contact-note">Datos de contacto no disponibles en la API.</span>
+        <div class="agency-contact" *ngIf="agency">
+          <p class="agency-name">{{ agency.name }}</p>
+          <address>
+            {{ agency.streetAddress }}<br>
+            {{ agency.postalCode }} {{ agency.locality }} ({{ agency.province }})
+          </address>
+          <p><a [href]="'tel:' + agency.phone">{{ agency.phone }}</a></p>
+          <p><a [href]="'mailto:' + agency.email">{{ agency.email }}</a></p>
+          <p>{{ agency.openingHours }}</p>
+        </div>
       </div>
     </aside>
   </div>

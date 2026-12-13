@@ -2,6 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom, map } from 'rxjs';
 import {
+  AgencyProfile,
   ApiEnvelope,
   PriceRange,
   PropertyCategory,
@@ -23,6 +24,10 @@ export class PropertyApiService {
 
   getFilters() {
     return this.http.get<ApiEnvelope<PropertyFilterDefinition[]>>(`${API_BASE}/filters`).pipe(map((response) => response.data));
+  }
+
+  getAgency() {
+    return this.http.get<ApiEnvelope<AgencyProfile>>(`${API_BASE}/agency`).pipe(map((response) => response.data));
   }
 
   getProperties(query: PropertyQuery) {

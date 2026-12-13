@@ -21,6 +21,19 @@ export interface PropertyFilterDefinition {
   sortOrder: number;
 }
 
+export interface AgencyProfile {
+  id: number;
+  name: string;
+  streetAddress: string;
+  postalCode: string;
+  locality: string;
+  province: string;
+  phone: string;
+  email: string;
+  openingHours: string;
+  updatedAt?: string | null;
+}
+
 export interface PropertyImage {
   id: number;
   path: string | null;
