@@ -1,59 +1,31 @@
-# IdealCasaFrontend
+# Ideal Casa — prototipo Angular
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
+Prototipo exploratorio para consultar pisos en alquiler en Ronda con la API local existente. Incluye listado, filtros, búsqueda, paginación y detalle. No implementa SSR ni rutas SEO.
 
-## Development server
+## Desarrollo local
 
-To start a local development server, run:
+El proxy Angular de `proxy.conf.json` envía `/api` a `http://127.0.0.1:3020`.
 
-```bash
-ng serve
+1. Inicia la API desde `ideal-casa-backend`, usando la SQLite existente y el directorio de fotos legacy para servir las imágenes:
+
+   ```sh
+   PORT=3020 DATABASE_PATH=../ideal-casa-database/data/ideal-casa.sqlite LEGACY_MEDIA_ROOT=../ideal-casa-source npm run start:dev
+   ```
+
+2. Inicia Angular desde este directorio:
+
+   ```sh
+   npm start
+   ```
+
+3. Abre `http://localhost:4300/`.
+
+La API debe estar activa antes de abrir la aplicación. Si se usa otro puerto, actualiza el destino del proxy.
+
+## Compilación
+
+```sh
+npm run build
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Angular CLI 22 requiere Node.js 22.22.3 o posterior de la rama 24.15/26. El proyecto conserva los datos y las rutas de imágenes que devuelve la API; el frontend no los modifica.

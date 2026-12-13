@@ -1,0 +1,156 @@
+<div class="site-shell">
+  <header class="top-header">
+    <a class="brand" routerLink="/" aria-label="Ideal Casa, inicio">
+      <span class="brand-mark">⌂</span>
+      <span><strong>Ideal Casa</strong><small>INMOBILIARIA · REAL ESTATE</small></span>
+    </a>
+    <form class="search-form" (submit)="$event.preventDefault(); submitSearch()">
+      <label class="visually-hidden" for="property-search">Buscar inmuebles</label>
+      <input id="property-search" type="search" [value]="searchText" (input)="onSearchInput($any($event.target).value)" placeholder="Buscar por zona, referencia…">
+      <button type="submit">Buscar</button>
+    </form>
+  </header>
+
+  <nav class="main-nav" aria-label="Navegación principal">
+    <a routerLink="/">Página principal</a>
+    <a href="#about">¿Quiénes somos?</a>
+    <a href="#services">Servicios</a>
+    <a href="#contact">¡Escríbenos!</a>
+    <a href="#blog">Blog</a>
+  </nav>
+
+  <div class="page-layout">
+    <aside class="sidebar" [class.mobile-open]="mobileFiltersOpen" aria-label="Filtros y categorías">
+      <section class="side-section">
+        <h2 class="section-heading">Filtros</h2>
+        <div class="filter-block price-filter">
+          <div class="filter-title-row"><h3>Precio</h3><span aria-hidden="true">−</span></div>
+          <p class="range-label" *ngIf="range && range.min !== range.max">Rango: {{ formatPrice(range.min) }} - {{ formatPrice(range.max) }}</p>
+          <p class="range-label" *ngIf="range && range.min === range.max">Precio único en estos resultados: {{ formatPrice(range.min) }}</p>
+          <p class="range-label" *ngIf="!range">{{ rangeLoading ? 'Calculando rango…' : rangeError || 'Rango no disponible' }}</p>
+          <div class="dual-range" *ngIf="range && range.min !== range.max">
+            <ng-container *ngIf="range as priceRange">
+            <input aria-label="Precio mínimo" type="range" [min]="priceRange.min" [max]="priceRange.max" [value]="minSliderValue" [disabled]="priceRange.min === priceRange.max" (input)="onMinPriceInput($any($event.target).value)">
+            <input aria-label="Precio máximo" type="range" [min]="priceRange.min" [max]="priceRange.max" [value]="maxSliderValue" [disabled]="priceRange.min === priceRange.max" (input)="onMaxPriceInput($any($event.target).value)">
+            </ng-container>
+          </div>
+        </div>
+
+        <fieldset class="filter-block" *ngIf="hasFilter('bedrooms')">
+          <legend>Dormitorios</legend>
+          <label class="square-choice"><input type="radio" name="bedrooms" [checked]="bedrooms === null" (change)="selectBedrooms(null)"><span>Cualquiera</span></label>
+          <label class="square-choice" *ngFor="let count of bedroomsOptions"><input type="radio" name="bedrooms" [checked]="bedrooms === count" (change)="selectBedrooms(count)"><span>{{ count }}</span></label>
+        </fieldset>
+
+        <fieldset class="filter-block" *ngIf="hasFilter('bathrooms')">
+          <legend>Baños</legend>
+          <label class="square-choice"><input type="radio" name="bathrooms" [checked]="bathrooms === null" (change)="selectBathrooms(null)"><span>Cualquiera</span></label>
+          <label class="square-choice" *ngFor="let count of bathroomsOptions"><input type="radio" name="bathrooms" [checked]="bathrooms === count" (change)="selectBathrooms(count)"><span>{{ count }}</span></label>
+        </fieldset>
+
+        <fieldset class="filter-block elevator-filter" *ngIf="hasFilter('elevator')">
+          <legend>Ascensor</legend>
+          <label class="round-choice"><input type="radio" name="elevator" [checked]="elevator === false" (change)="selectElevator(false)"><span>No</span></label>
+          <label class="round-choice"><input type="radio" name="elevator" [checked]="elevator === true" (change)="selectElevator(true)"><span>Sí</span></label>
+          <button class="clear-link" type="button" *ngIf="elevator !== null" (click)="selectElevator(null)">Quitar filtro</button>
+        </fieldset>
+        <button class="reset-button" type="button" (click)="clearFilters()">Limpiar filtros</button>
+      </section>
+
+      <section class="side-section category-section">
+        <h2 class="section-heading">Categorías</h2>
+        <p class="category-loading" *ngIf="categoryLoading">Cargando categorías…</p>
+        <p class="category-error" *ngIf="categoryError">{{ categoryError }}</p>
+        <ul class="category-tree" *ngIf="!categoryLoading && !categoryError">
+          <li *ngFor="let category of visibleCategoryRoots">
+            <div class="category-row">
+              <button class="tree-toggle" type="button" [attr.aria-label]="'Mostrar subcategorías de ' + category.name" [attr.aria-expanded]="isExpanded(category.slug)" *ngIf="categoryChildren(category).length" (click)="toggleCategory(category.slug)">{{ isExpanded(category.slug) ? '▾' : '▸' }}</button>
+              <button class="category-link" type="button" [class.active]="isSelectedCategory(category)" (click)="selectCategory(category)">{{ category.name }}</button>
+              <span class="category-count">{{ categoryCount(category) }}</span>
+            </div>
+            <ul class="category-children" *ngIf="categoryChildren(category).length && isExpanded(category.slug)">
+              <li *ngFor="let child of categoryChildren(category)">
+                <button class="category-link child-link" type="button" [class.active]="isSelectedCategory(child)" (click)="selectCategory(child)">{{ child.name }}</button>
+              </li>
+            </ul>
+          </li>
+        </ul>
+      </section>
+    </aside>
+
+    <main class="results-column">
+      <div class="breadcrumbs"><span aria-hidden="true">⌂</span><span>›</span><span>{{ searchText ? 'Búsqueda global' : 'Piso en Ronda' }}</span><span>›</span><span>{{ searchText ? 'Resultados de búsqueda' : 'Alquilar piso en Ronda' }}</span></div>
+      <div class="title-row">
+        <div>
+          <h1>{{ searchText ? 'Resultados de búsqueda' : 'Alquilar piso en Ronda' }}</h1>
+          <p class="result-summary" *ngIf="!loading">{{ pagination.total }} inmuebles encontrados</p>
+        </div>
+        <button class="mobile-filter-button" type="button" (click)="toggleMobileFilters()">Filtros</button>
+      </div>
+
+      <div class="pagination-row" *ngIf="pagination.pageCount > 1">
+        <button type="button" [disabled]="pagination.page <= 1" (click)="goToPage(pagination.page - 1)">« Anterior</button>
+        <div class="page-numbers"><button type="button" *ngFor="let page of pageNumbers" [class.current]="pagination.page === page" (click)="goToPage(page)">{{ page }}</button></div>
+        <button type="button" [disabled]="pagination.page >= pagination.pageCount" (click)="goToPage(pagination.page + 1)">Siguiente »</button>
+      </div>
+
+      <div class="list-toolbar">
+        <button class="compare-button" type="button" disabled>Comparar</button>
+        <label>Mostrar:
+          <select [value]="pageSize" (change)="setPageSize($any($event.target).value)">
+            <option value="24">24</option><option value="50">50</option><option value="100">100</option>
+          </select> inmuebles por página
+        </label>
+        <label class="sort-control">Ordenar por
+          <select [value]="sortBy + ':' + direction" (change)="setSort($any($event.target).value)">
+            <option value="reference:asc">Referencia: menor primero</option>
+            <option value="reference:desc">Referencia: mayor primero</option>
+            <option value="price:asc">Precio: menor primero</option>
+            <option value="price:desc">Precio: mayor primero</option>
+            <option value="title:asc">Título: A–Z</option>
+            <option value="title:desc">Título: Z–A</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="state-panel loading-state" *ngIf="loading"><span class="spinner"></span><p>Cargando inmuebles…</p></div>
+      <div class="state-panel error-state" *ngIf="!loading && errorMessage"><strong>No se ha podido cargar el listado</strong><p>{{ errorMessage }}</p></div>
+      <div class="state-panel empty-state" *ngIf="!loading && !errorMessage && properties.length === 0"><strong>No hay inmuebles para estos filtros</strong><p>Prueba a quitar algún filtro o buscar otra referencia.</p></div>
+
+      <section class="property-list" *ngIf="!loading && !errorMessage && properties.length">
+        <article class="property-card" *ngFor="let property of properties">
+          <label class="compare-check" aria-label="Seleccionar para comparar"><input type="checkbox" disabled></label>
+          <a class="card-image" [routerLink]="['/properties', property.id]" [queryParams]="queryParamsForDetail" aria-label="Abrir detalle del inmueble">
+            <img *ngIf="property.coverImage?.url && !hasImageFailed(property.id)" [src]="property.coverImage?.url" [alt]="property.title" (error)="imageFailed(property.id)">
+            <span class="image-placeholder" *ngIf="!property.coverImage?.url || hasImageFailed(property.id)"><span>⌂</span>Ideal Casa</span>
+          </a>
+          <div class="card-description">
+            <h2><a [routerLink]="['/properties', property.id]" [queryParams]="queryParamsForDetail">{{ displayTitle(property) || (property.propertyType || 'Inmueble') + ' en ' + (property.locality || 'Ronda') }}</a></h2>
+            <p class="card-summary">{{ plainText(property.shortDescriptionOriginal) || (property.propertyType || 'Inmueble') + (property.builtAreaM2 ? ' de ' + property.builtAreaM2 + ' m²' : '') + (property.locality ? ' en ' + property.locality : '') }}</p>
+            <p class="card-meta" *ngIf="property.builtAreaM2">{{ property.builtAreaM2 }} m² construidos</p>
+          </div>
+          <div class="card-price">
+            <strong>{{ formatPrice(property.price) }}</strong>
+            <a [routerLink]="['/properties', property.id]" [queryParams]="queryParamsForDetail">Ver <span aria-hidden="true">›</span></a>
+          </div>
+        </article>
+      </section>
+
+      <div class="pagination-row bottom-pagination" *ngIf="pagination.pageCount > 1">
+        <button type="button" [disabled]="pagination.page <= 1" (click)="goToPage(pagination.page - 1)">« Anterior</button>
+        <div class="page-numbers"><button type="button" *ngFor="let page of pageNumbers" [class.current]="pagination.page === page" (click)="goToPage(page)">{{ page }}</button></div>
+        <button type="button" [disabled]="pagination.page >= pagination.pageCount" (click)="goToPage(pagination.page + 1)">Siguiente »</button>
+      </div>
+    </main>
+
+    <aside class="contact-column" id="contact">
+      <div class="contact-card">
+        <p class="contact-eyebrow">¿Buscas vivienda en Ronda?</p>
+        <h2>Estamos aquí para ayudarte</h2>
+        <p>Consulta con Ideal Casa para recibir información sobre los inmuebles disponibles.</p>
+        <span class="contact-note">Datos de contacto no disponibles en la API.</span>
+      </div>
+    </aside>
+  </div>
+  <footer class="site-footer">Ideal Casa · Consulta de inmuebles</footer>
+</div>

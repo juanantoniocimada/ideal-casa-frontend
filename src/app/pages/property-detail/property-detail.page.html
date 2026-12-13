@@ -1,0 +1,72 @@
+<div class="detail-shell">
+  <header class="detail-header">
+    <a class="detail-brand" routerLink="/">⌂ <span>Ideal Casa</span></a>
+    <a class="back-link" routerLink="/" [queryParams]="queryParamsForBack">← Volver al listado</a>
+  </header>
+
+  <main class="detail-main">
+    <div class="breadcrumbs"><a routerLink="/" [queryParams]="queryParamsForBack">Inicio</a><span>›</span><span>{{ property?.title || 'Detalle del inmueble' }}</span></div>
+    <div class="detail-state" *ngIf="loading">Cargando inmueble…</div>
+    <div class="detail-state error" *ngIf="!loading && errorMessage"><strong>No se ha podido abrir el inmueble</strong><p>{{ errorMessage }}</p></div>
+
+    <ng-container *ngIf="!loading && property as home">
+      <div class="detail-heading">
+        <div>
+          <p class="property-kicker">{{ home.operation || 'Inmueble' }}<span *ngIf="home.locality"> · {{ home.locality }}</span><span *ngIf="home.reference"> · Ref. {{ home.reference }}</span></p>
+          <h1>{{ home.title }}</h1>
+        </div>
+        <strong class="detail-price">{{ formatPrice(home.price) }}</strong>
+      </div>
+
+      <div class="detail-grid">
+        <section class="gallery" aria-label="Fotos del inmueble">
+          <div class="hero-image" *ngIf="selectedImage && !failedImages.has(selectedImage.id); else noHeroImage">
+            <img [src]="selectedImage.url" [alt]="home.title" (error)="imageFailed(selectedImage.id)">
+            <span class="cover-badge" *ngIf="selectedImage.isCover">Portada</span>
+          </div>
+          <ng-template #noHeroImage><div class="hero-placeholder">Imagen no disponible</div></ng-template>
+          <div class="thumbnail-strip" *ngIf="home.images.length > 1">
+            <button type="button" *ngFor="let image of home.images" [class.active]="selectedImage?.id === image.id" [attr.aria-label]="'Ver imagen ' + image.position" (click)="selectedImage = image">
+              <img *ngIf="!failedImages.has(image.id)" [src]="image.url" [alt]="'Imagen ' + image.position" (error)="imageFailed(image.id)">
+              <span *ngIf="failedImages.has(image.id)">Foto {{ image.position }}</span>
+            </button>
+          </div>
+          <p class="gallery-caption" *ngIf="home.images.length">{{ home.images.length }} fotos · orden original de la API</p>
+        </section>
+
+        <aside class="facts-panel">
+          <h2>Datos del inmueble</h2>
+          <dl class="facts-grid">
+            <ng-container *ngIf="home.reference"><dt>Referencia</dt><dd>{{ home.reference }}</dd></ng-container>
+            <ng-container *ngIf="home.propertyType"><dt>Tipo</dt><dd>{{ home.propertyType }}</dd></ng-container>
+            <ng-container *ngIf="home.operation"><dt>Operación</dt><dd>{{ home.operation }}</dd></ng-container>
+            <ng-container *ngIf="home.locality"><dt>Localidad</dt><dd>{{ home.locality }}</dd></ng-container>
+            <ng-container *ngIf="home.builtAreaM2 !== null"><dt>Superficie construida</dt><dd>{{ home.builtAreaM2 }} m²</dd></ng-container>
+            <ng-container *ngIf="home.plotAreaM2 !== null"><dt>Superficie de parcela</dt><dd>{{ home.plotAreaM2 }} m²</dd></ng-container>
+            <dt>Precio</dt><dd>{{ formatPrice(home.price) }}</dd>
+          </dl>
+          <div class="category-tags" *ngIf="home.categories.length">
+            <h3>Categorías</h3>
+            <span *ngFor="let category of home.categories">{{ category.name }}</span>
+          </div>
+        </aside>
+      </div>
+
+      <section class="detail-section" *ngIf="home.features.length">
+        <h2>Características</h2>
+        <dl class="feature-list">
+          <ng-container *ngFor="let feature of home.features">
+            <dt>{{ feature.originalName }}</dt>
+            <dd>{{ formatFeatureValue(feature.value, feature.unit) }}</dd>
+          </ng-container>
+        </dl>
+      </section>
+
+      <section class="detail-section description-section" *ngIf="home.shortDescriptionOriginal || home.descriptionOriginal">
+        <h2>Descripción</h2>
+        <p *ngIf="home.shortDescriptionOriginal" class="short-description">{{ plainText(home.shortDescriptionOriginal) }}</p>
+        <p class="long-description" *ngIf="home.descriptionOriginal">{{ plainText(home.descriptionOriginal) }}</p>
+      </section>
+    </ng-container>
+  </main>
+</div>

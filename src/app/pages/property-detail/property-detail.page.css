@@ -1,0 +1,55 @@
+:host { display: block; min-height: 100vh; background: #f7f7f5; color: #292929; }
+.detail-shell { min-height: 100vh; }
+.detail-header { height: 68px; padding: 0 max(20px, calc((100% - 1220px) / 2)); display: flex; justify-content: space-between; align-items: center; background: #fff; border-bottom: 1px solid #e8e8e8; }
+.detail-brand { display: flex; align-items: center; gap: 8px; color: #518d2c; font-family: Georgia, serif; font-size: 24px; font-style: italic; font-weight: 700; text-decoration: none; }
+.detail-brand:first-letter { font-size: 30px; }
+.back-link { color: #408627; font-size: 14px; font-weight: 650; text-decoration: none; }
+.detail-main { max-width: 1220px; margin: 0 auto; padding: 25px 20px 60px; }
+.breadcrumbs { display: flex; gap: 10px; align-items: center; color: #777; font-size: 13px; }
+.breadcrumbs a { color: #4a852d; text-decoration: none; }
+.detail-heading { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin: 23px 0 22px; }
+.detail-heading h1 { margin: 4px 0 0; font-size: clamp(26px, 3.2vw, 40px); line-height: 1.15; }
+.property-kicker { margin: 0; color: #668d4d; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+.detail-price { color: #a20d06; font-size: 28px; white-space: nowrap; }
+.detail-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(270px, .75fr); gap: 23px; align-items: start; }
+.gallery, .facts-panel, .detail-section { background: #fff; border: 1px solid #e7e7e7; border-radius: 5px; }
+.gallery { padding: 12px; }
+.hero-image { position: relative; min-height: 360px; max-height: 570px; background: #eee; overflow: hidden; }
+.hero-image img { display: block; width: 100%; max-height: 570px; min-height: 360px; object-fit: contain; background: #f2f2f2; }
+.cover-badge { position: absolute; top: 12px; left: 12px; padding: 5px 9px; border-radius: 3px; background: #589431; color: white; font-size: 12px; font-weight: 700; }
+.hero-placeholder { min-height: 360px; display: grid; place-items: center; background: #eceee8; color: #777; }
+.thumbnail-strip { display: flex; gap: 8px; margin-top: 10px; overflow-x: auto; }
+.thumbnail-strip button { width: 82px; height: 62px; flex: 0 0 82px; padding: 0; border: 2px solid transparent; background: #eee; overflow: hidden; cursor: pointer; }
+.thumbnail-strip button.active { border-color: #5c9e2b; }
+.thumbnail-strip img { width: 100%; height: 100%; object-fit: cover; }
+.thumbnail-strip span { display: grid; width: 100%; height: 100%; place-items: center; color: #777; font-size: 11px; }
+.gallery-caption { margin: 8px 0 0; color: #888; font-size: 11px; }
+.facts-panel { padding: 18px; }
+.facts-panel h2, .detail-section h2 { margin: 0 0 14px; font-size: 20px; }
+.facts-grid, .feature-list { display: grid; grid-template-columns: 1fr auto; gap: 0; margin: 0; }
+.facts-grid dt, .facts-grid dd, .feature-list dt, .feature-list dd { margin: 0; padding: 9px 0; border-bottom: 1px solid #eee; font-size: 14px; }
+.facts-grid dt, .feature-list dt { color: #777; }
+.facts-grid dd, .feature-list dd { color: #333; font-weight: 650; text-align: right; }
+.category-tags { margin-top: 18px; }
+.category-tags h3 { margin: 0 0 9px; font-size: 15px; }
+.category-tags span { display: inline-block; margin: 0 5px 5px 0; padding: 5px 8px; border-radius: 3px; background: #edf4e8; color: #4c812d; font-size: 12px; }
+.detail-section { margin-top: 20px; padding: 20px; }
+.feature-list { grid-template-columns: minmax(150px, 1fr) 1fr; }
+.feature-list dd { text-align: left; }
+.description-section p { color: #555; font-size: 15px; line-height: 1.65; white-space: pre-line; }
+.short-description { font-weight: 600; }
+.long-description { margin-bottom: 0; }
+.detail-state { min-height: 260px; margin-top: 25px; padding: 30px; display: grid; place-content: center; background: #fff; border: 1px solid #e6e6e6; border-radius: 5px; color: #555; text-align: center; }
+.detail-state.error strong { color: #a22; }
+.detail-state p { margin: 8px 0 0; }
+@media (max-width: 760px) {
+  .detail-header { height: 58px; padding: 0 14px; }
+  .detail-brand { font-size: 20px; }
+  .back-link { font-size: 12px; }
+  .detail-main { padding: 18px 13px 40px; }
+  .detail-heading { align-items: start; flex-direction: column; gap: 10px; }
+  .detail-price { font-size: 24px; }
+  .detail-grid { grid-template-columns: 1fr; }
+  .hero-image, .hero-image img, .hero-placeholder { min-height: 230px; }
+  .facts-panel { padding: 15px; }
+}
