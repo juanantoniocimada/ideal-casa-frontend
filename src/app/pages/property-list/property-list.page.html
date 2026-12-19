@@ -120,18 +120,18 @@
       <section class="property-list" *ngIf="!loading && !errorMessage && properties.length">
         <article class="property-card" *ngFor="let property of properties">
           <label class="compare-check" aria-label="Seleccionar para comparar"><input type="checkbox" disabled></label>
-          <a class="card-image" [routerLink]="['/properties', property.id]" [queryParams]="queryParamsForDetail" aria-label="Abrir detalle del inmueble">
+          <a class="card-image" [routerLink]="property.slug ? '/' + property.slug + '.html' : ['/properties', property.id]" [queryParams]="queryParamsForDetail" aria-label="Abrir detalle del inmueble">
             <img *ngIf="property.coverImage?.url && !hasImageFailed(property.id)" [src]="property.coverImage?.url" [alt]="property.title" (error)="imageFailed(property.id)">
             <span class="image-placeholder" *ngIf="!property.coverImage?.url || hasImageFailed(property.id)"><span>⌂</span>Ideal Casa</span>
           </a>
           <div class="card-description">
-            <h2><a [routerLink]="['/properties', property.id]" [queryParams]="queryParamsForDetail">{{ displayTitle(property) || (property.propertyType || 'Inmueble') + ' en ' + (property.locality || 'Ronda') }}</a></h2>
+            <h2><a [routerLink]="property.slug ? '/' + property.slug + '.html' : ['/properties', property.id]" [queryParams]="queryParamsForDetail">{{ displayTitle(property) || (property.propertyType || 'Inmueble') + ' en ' + (property.locality || 'Ronda') }}</a></h2>
             <p class="card-summary">{{ plainText(property.shortDescriptionOriginal) || (property.propertyType || 'Inmueble') + (property.builtAreaM2 ? ' de ' + property.builtAreaM2 + ' m²' : '') + (property.locality ? ' en ' + property.locality : '') }}</p>
             <p class="card-meta" *ngIf="property.builtAreaM2">{{ property.builtAreaM2 }} m² construidos</p>
           </div>
           <div class="card-price">
             <strong>{{ formatPrice(property.price) }}</strong>
-            <a [routerLink]="['/properties', property.id]" [queryParams]="queryParamsForDetail">Ver <span aria-hidden="true">›</span></a>
+            <a [routerLink]="property.slug ? '/' + property.slug + '.html' : ['/properties', property.id]" [queryParams]="queryParamsForDetail">Ver <span aria-hidden="true">›</span></a>
           </div>
         </article>
       </section>

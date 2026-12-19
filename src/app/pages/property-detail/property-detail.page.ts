@@ -29,15 +29,21 @@ export class PropertyDetailPage {
 
   constructor() {
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      const slug = params.get('slug');
       const id = Number(params.get('id'));
-      if (!Number.isInteger(id) || id < 1) {
+      const request = slug
+        ? this.api.getPropertyBySlug(slug)
+        : Number.isInteger(id) && id >= 1
+          ? this.api.getProperty(id)
+          : null;
+      if (!request) {
         this.loading = false;
         this.errorMessage = 'La referencia del inmueble no es válida.';
         return;
       }
       this.loading = true;
       this.errorMessage = '';
-      this.api.getProperty(id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: (property) => {
           this.property = property;
           this.selectedImage = property.images.find((image) => image.isCover) ?? property.images[0] ?? null;

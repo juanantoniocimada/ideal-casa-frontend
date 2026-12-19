@@ -43,6 +43,8 @@ export class PropertyListPage {
   range: PriceRange | null = null;
   searchText = '';
   selectedCategorySlug = 'pisos-ronda';
+  selectedCategoryId: number | null = null;
+  selectedCategoryPath: string | null = null;
   bedrooms: number | null = null;
   bathrooms: number | null = null;
   elevator: boolean | null = null;
@@ -81,8 +83,38 @@ export class PropertyListPage {
       this.changeDetector.detectChanges();
     });
 
+    this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      const path = params.get('categoryPath');
+      if (!path) {
+        this.selectedCategoryPath = null;
+        this.selectedCategoryId = null;
+        return;
+      }
+      if (path === this.selectedCategoryPath) return;
+      this.selectedCategoryPath = path;
+      this.api.getCategoryByPath(path).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+        next: (category) => {
+          this.selectedCategoryId = Number((category as any).id);
+          this.selectedCategorySlug = String((category as any).slug ?? this.selectedCategorySlug);
+          this.loadProperties();
+          this.loadPriceRange();
+          this.changeDetector.detectChanges();
+        },
+        error: () => {
+          this.selectedCategoryId = null;
+          this.errorMessage = 'No se pudo cargar la categoría solicitada.';
+          this.loading = false;
+          this.changeDetector.detectChanges();
+        },
+      });
+    });
+
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       this.readQueryState(params);
+      if (this.route.snapshot.paramMap.get('categoryPath')) {
+        if (this.selectedCategoryId) this.loadProperties();
+        return;
+      }
       this.loadProperties();
       const context = this.rangeContextKey();
       if (context !== this.currentRangeContext) {
@@ -295,6 +327,8 @@ export class PropertyListPage {
     const q = this.searchText.trim();
     if (q) {
       query.q = q;
+    } else if (this.selectedCategoryId && this.selectedCategoryPath) {
+      query['categoryId'] = this.selectedCategoryId;
     } else {
       const selected = this.categories.find((category) => category.slug === this.selectedCategorySlug) ?? null;
       Object.assign(query, CategoryQueryMapper.toQuery(selected, this.categories));
@@ -311,6 +345,9 @@ export class PropertyListPage {
   private buildRangeQuery(): PropertyQuery {
     const q = this.searchText.trim();
     if (q) return { q, sortBy: 'price', direction: 'asc' };
+    if (this.selectedCategoryId && this.selectedCategoryPath) {
+      return { categoryId: this.selectedCategoryId, sortBy: 'price', direction: 'asc' };
+    }
     const selected = this.categories.find((category) => category.slug === this.selectedCategorySlug) ?? null;
     const query = CategoryQueryMapper.toQuery(selected, this.categories);
     if (!query.operation) query.operation = 'alquiler';

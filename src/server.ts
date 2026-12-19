@@ -6,11 +6,43 @@ import {
 } from '@angular/ssr/node';
 import express from 'express';
 import { join } from 'node:path';
+import { Readable } from 'node:stream';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
 
 const app = express();
 const angularApp = new AngularNodeAppEngine();
+const backendUrl = (process.env['BACKEND_URL'] ?? 'http://backend:3000').replace(/\/$/, '');
+
+app.use(['/api', '/docs'], async (req, res): Promise<void> => {
+  try {
+    const target = new URL(req.originalUrl, backendUrl);
+    const headers = new Headers();
+    for (const [key, value] of Object.entries(req.headers)) {
+      if (value === undefined) continue;
+      if (['host', 'connection', 'content-length'].includes(key.toLowerCase())) continue;
+      headers.set(key, Array.isArray(value) ? value.join(',') : value);
+    }
+    const response = await fetch(target, {
+      method: req.method,
+      headers,
+      body: ['GET', 'HEAD'].includes(req.method) ? undefined : (req as any),
+      duplex: ['GET', 'HEAD'].includes(req.method) ? undefined : 'half',
+      redirect: 'manual',
+    } as any);
+    res.status(response.status);
+    response.headers.forEach((value, key) => {
+      if (!['content-encoding', 'transfer-encoding', 'content-length'].includes(key.toLowerCase())) res.setHeader(key, value);
+    });
+    if (!response.body) {
+      res.end();
+      return;
+    }
+    Readable.fromWeb(response.body as any).pipe(res);
+  } catch (error) {
+    res.status(502).json({ message: 'Backend no disponible', detail: String(error) });
+  }
+});
 
 /**
  * Example Express Rest API endpoints can be defined here.

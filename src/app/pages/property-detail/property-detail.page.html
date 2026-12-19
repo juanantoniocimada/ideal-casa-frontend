@@ -10,6 +10,7 @@
     <div class="detail-state error" *ngIf="!loading && errorMessage"><strong>No se ha podido abrir el inmueble</strong><p>{{ errorMessage }}</p></div>
 
     <ng-container *ngIf="!loading && property as home">
+      <div class="detail-state" *ngIf="!home.active"><strong>Inmueble no disponible</strong><p>Esta ficha se conserva, pero no forma parte de la oferta activa.</p></div>
       <div class="detail-heading">
         <div>
           <p class="property-kicker">{{ home.operation || 'Inmueble' }}<span *ngIf="home.locality"> · {{ home.locality }}</span><span *ngIf="home.reference"> · Ref. {{ home.reference }}</span></p>

@@ -1,5 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
+import { Injectable, PLATFORM_ID, inject } from '@angular/core';
+import { isPlatformServer } from '@angular/common';
 import { firstValueFrom, map } from 'rxjs';
 import {
   AgencyProfile,
@@ -12,30 +13,45 @@ import {
   PropertyQuery,
 } from './api.models';
 
-const API_BASE = '/api/v1';
-
 @Injectable({ providedIn: 'root' })
 export class PropertyApiService {
   private readonly http = inject(HttpClient);
+  private readonly platformId = inject(PLATFORM_ID);
+  private readonly apiBase = isPlatformServer(this.platformId)
+    ? `${(globalThis.process?.env?.['BACKEND_URL'] ?? 'http://backend:3000').replace(/\/$/, '')}/api/v1`
+    : '/api/v1';
 
   getCategories() {
-    return this.http.get<ApiEnvelope<PropertyCategory[]>>(`${API_BASE}/categories`).pipe(map((response) => response.data));
+    return this.http.get<ApiEnvelope<PropertyCategory[]>>(`${this.apiBase}/categories`).pipe(map((response) => response.data));
   }
 
   getFilters() {
-    return this.http.get<ApiEnvelope<PropertyFilterDefinition[]>>(`${API_BASE}/filters`).pipe(map((response) => response.data));
+    return this.http.get<ApiEnvelope<PropertyFilterDefinition[]>>(`${this.apiBase}/filters`).pipe(map((response) => response.data));
   }
 
   getAgency() {
-    return this.http.get<ApiEnvelope<AgencyProfile>>(`${API_BASE}/agency`).pipe(map((response) => response.data));
+    return this.http.get<ApiEnvelope<AgencyProfile>>(`${this.apiBase}/agency`).pipe(map((response) => response.data));
   }
 
   getProperties(query: PropertyQuery) {
-    return this.http.get<PropertyListResponse>(`${API_BASE}/properties`, { params: this.toParams(query) });
+    return this.http.get<PropertyListResponse>(`${this.apiBase}/properties`, { params: this.toParams(query) });
   }
 
   getProperty(id: number) {
-    return this.http.get<ApiEnvelope<PropertyDetail>>(`${API_BASE}/properties/${id}`).pipe(map((response) => response.data));
+    return this.http.get<ApiEnvelope<PropertyDetail>>(`${this.apiBase}/properties/${id}`).pipe(map((response) => response.data));
+  }
+
+  getPropertyBySlug(slug: string) {
+    return this.http.get<ApiEnvelope<PropertyDetail>>(`${this.apiBase}/properties/by-slug/${encodeURIComponent(slug)}`).pipe(map((response) => response.data));
+  }
+
+  getCategoryByPath(path: string) {
+    return this.http
+      .get<ApiEnvelope<PropertyCategory & { path?: string[]; ancestors?: PropertyCategory[]; children?: PropertyCategory[] }>>(
+        `${this.apiBase}/categories/by-path`,
+        { params: new HttpParams().set('path', path) },
+      )
+      .pipe(map((response) => response.data));
   }
 
   getMediaUrl(path: string | null | undefined) {
