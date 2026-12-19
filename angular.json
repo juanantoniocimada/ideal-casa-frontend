@@ -33,7 +33,7 @@
               "src/styles.css"
             ],
             "security": {
-              "allowedHosts": []
+              "allowedHosts": ["localhost", "127.0.0.1", "app-bypass-online-circuit-24be22-07ae19-72-62-45-181.traefik.me"]
             }
           },
           "configurations": {
