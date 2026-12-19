@@ -184,12 +184,30 @@ export class PropertyListPage {
     this.writeQueryState({ page: 1, minPrice: null, maxPrice: null });
   }
 
+  private categoryPathFor(category: PropertyCategory): string {
+    const byId = new Map(this.categories.map((item) => [item.id, item]));
+    const segments: string[] = [category.slug];
+    let parentId = category.parentId;
+    const seen = new Set<number>([category.id]);
+    while (parentId !== null && parentId !== undefined) {
+      if (seen.has(parentId)) break;
+      seen.add(parentId);
+      const parent = byId.get(parentId);
+      if (!parent || parent.id === 1 || parent.id === 2) break;
+      segments.unshift(parent.slug);
+      parentId = parent.parentId;
+    }
+    return '/' + segments.join('/') + '/';
+  }
+
   selectCategory(category: PropertyCategory) {
-    this.selectedCategorySlug = category.slug;
     this.searchText = '';
     this.minPrice = null;
     this.maxPrice = null;
-    this.writeQueryState({ q: null, page: 1, minPrice: null, maxPrice: null });
+    this.selectedCategoryId = category.id;
+    this.selectedCategorySlug = category.slug;
+    const path = this.categoryPathFor(category);
+    void this.router.navigateByUrl(path);
   }
 
   selectBedrooms(value: number | null) {
@@ -239,15 +257,14 @@ export class PropertyListPage {
   clearFilters() {
     this.searchText = '';
     this.selectedCategorySlug = 'pisos-ronda';
+    this.selectedCategoryId = null;
+    this.selectedCategoryPath = null;
     this.bedrooms = null;
     this.bathrooms = null;
     this.elevator = null;
     this.minPrice = null;
     this.maxPrice = null;
-    this.writeQueryState({
-      q: null, category: 'pisos-ronda', bedrooms: null, bathrooms: null,
-      elevator: null, minPrice: null, maxPrice: null, page: 1,
-    });
+    void this.router.navigateByUrl('/pisos-ronda/');
   }
 
   imageFailed(propertyId: number) {
