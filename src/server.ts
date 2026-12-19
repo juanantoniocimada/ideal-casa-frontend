@@ -13,6 +13,33 @@ const browserDistFolder = join(import.meta.dirname, '../browser');
 const app = express();
 const angularApp = new AngularNodeAppEngine();
 const backendUrl = (process.env['BACKEND_URL'] ?? 'http://backend:3000').replace(/\/$/, '');
+const siteUrl = (process.env['PUBLIC_SITE_URL'] ?? '').replace(/\/$/, '');
+
+app.get('/sitemap.xml', async (_req, res) => {
+  try {
+    const base = siteUrl || '';
+    const urls = new Set<string>(['/','/quienes-somos.htm','/servicios.htm','/blog.htm','/contactenos']);
+    const cats = await fetch(new URL('/api/v1/categories', backendUrl)).then(r=>r.json() as Promise<any>);
+    for (const c of (cats.data ?? [])) {
+      if (!c.slug || ['root','home'].includes(c.slug)) continue;
+      urls.add('/' + c.slug + '/');
+    }
+    // Category paths with children are better handled later; keep unique slugs.
+    const props = await fetch(new URL('/api/v1/properties?page=1&pageSize=100&sortBy=reference&direction=asc', backendUrl)).then(r=>r.json() as Promise<any>);
+    const totalPages = props.pagination?.pageCount ?? 1;
+    for (const item of (props.data ?? [])) if (item.slug) urls.add('/' + item.slug + '.html');
+    for (let page=2; page<=totalPages; page++) {
+      const p = await fetch(new URL(`/api/v1/properties?page=${page}&pageSize=100&sortBy=reference&direction=asc`, backendUrl)).then(r=>r.json() as Promise<any>);
+      for (const item of (p.data ?? [])) if (item.slug) urls.add('/' + item.slug + '.html');
+    }
+    const body = ['<?xml version="1.0" encoding="UTF-8"?>','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+      ...[...urls].map(u=>`<url><loc>${base}${u}</loc></url>`),
+      '</urlset>'].join('');
+    res.type('application/xml').send(body);
+  } catch (error) {
+    res.status(500).type('text/plain').send('sitemap error');
+  }
+});
 
 app.get('/index.php', (req, res, next) => {
   if (String(req.query['controller'] ?? '') === 'contact') {
