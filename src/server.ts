@@ -14,6 +14,14 @@ const app = express();
 const angularApp = new AngularNodeAppEngine();
 const backendUrl = (process.env['BACKEND_URL'] ?? 'http://backend:3000').replace(/\/$/, '');
 
+app.get('/index.php', (req, res, next) => {
+  if (String(req.query['controller'] ?? '') === 'contact') {
+    res.redirect(301, '/contactenos');
+    return;
+  }
+  next();
+});
+
 app.use(['/api', '/docs'], async (req, res): Promise<void> => {
   try {
     const target = new URL(req.originalUrl, backendUrl);
