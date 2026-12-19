@@ -81,9 +81,40 @@ app.use(
 app.use((req, res, next) => {
   angularApp
     .handle(req)
-    .then((response) =>
-      response ? writeResponseToNodeResponse(response, res) : next(),
-    )
+    .then(async (response) => {
+      if (!response) return next();
+      if (response.status === 200) {
+        const url = new URL(req.originalUrl, 'http://localhost');
+        const pathname = url.pathname;
+        const isStaticKnown =
+          pathname === '/' ||
+          pathname === '/index.php' ||
+          pathname === '/contactenos' ||
+          pathname.endsWith('.html') ||
+          pathname.endsWith('.htm');
+        if (!isStaticKnown) {
+          // Category-like legacy paths: return 404 when category does not exist.
+          const looksLikeCategory = /^\/[a-z0-9\-\/]+\/$/.test(pathname) || /^\/[a-z0-9\-]+$/.test(pathname);
+          if (looksLikeCategory) {
+            try {
+              const check = await fetch(new URL('/api/v1/categories/by-path?path=' + encodeURIComponent(pathname), backendUrl));
+              if (check.status === 404) {
+                const body = await response.text();
+                res.status(404).type('text/html; charset=utf-8').send(body);
+                return;
+              }
+            } catch {
+              // Keep rendered response if check fails.
+            }
+          } else {
+            const body = await response.text();
+            res.status(404).type('text/html; charset=utf-8').send(body);
+            return;
+          }
+        }
+      }
+      return writeResponseToNodeResponse(response, res);
+    })
     .catch(next);
 });
 
