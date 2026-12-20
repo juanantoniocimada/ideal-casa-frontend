@@ -5,6 +5,7 @@ import { firstValueFrom, map } from 'rxjs';
 import {
   AgencyProfile,
   ApiEnvelope,
+  HomeResponse,
   PriceRange,
   PropertyCategory,
   PropertyDetail,
@@ -31,6 +32,10 @@ export class PropertyApiService {
 
   getAgency() {
     return this.http.get<ApiEnvelope<AgencyProfile>>(`${this.apiBase}/agency`).pipe(map((response) => response.data));
+  }
+
+  getHome() {
+    return this.http.get<HomeResponse>(`${this.apiBase}/home`);
   }
 
   getProperties(query: PropertyQuery) {

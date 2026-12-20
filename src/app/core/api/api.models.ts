@@ -68,6 +68,13 @@ export interface PropertySummary {
   shortDescriptionOriginal: string | null;
   descriptionOriginal: string | null;
   coverImage: PropertyImage | null;
+  isFeatured?: boolean;
+  featuredPosition?: number | null;
+}
+
+export interface HomeResponse {
+  data: PropertySummary[];
+  featuredText: string;
 }
 
 export interface PropertyDetail extends Omit<PropertySummary, 'coverImage'> {

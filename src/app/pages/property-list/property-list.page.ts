@@ -62,6 +62,8 @@ export class PropertyListPage {
   mobileFiltersOpen = false;
   readonly bedroomsOptions = [1, 2, 3, 4, 5];
   readonly bathroomsOptions = [1, 2, 3, 4];
+  homeFeaturedText = '';
+  isHomeFeaturedMode = false;
   private readonly failedImages = new Set<number>();
   private readonly expandedCategories = new Set<string>(['pisos-ronda']);
 
@@ -264,7 +266,7 @@ export class PropertyListPage {
     this.elevator = null;
     this.minPrice = null;
     this.maxPrice = null;
-    void this.router.navigateByUrl('/pisos-ronda/');
+    void this.router.navigateByUrl('/');
   }
 
   imageFailed(propertyId: number) {
@@ -375,7 +377,42 @@ export class PropertyListPage {
     return `${this.searchText.trim()}|${this.selectedCategorySlug}`;
   }
 
+  private isHomeRoot() {
+    return !this.route.snapshot.paramMap.get('categoryPath');
+  }
+
+  private hasActiveFilters() {
+    return Boolean(this.searchText.trim()) || this.bedrooms !== null || this.bathrooms !== null || this.elevator !== null || this.minPrice !== null || this.maxPrice !== null;
+  }
+
+  private loadHomeFeatured() {
+    this.loading = true;
+    this.errorMessage = '';
+    this.isHomeFeaturedMode = true;
+    this.api.getHome().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (response) => {
+        this.properties = response.data;
+        this.homeFeaturedText = response.featuredText || '';
+        this.pagination = { page: 1, pageSize: response.data.length || 50, total: response.data.length, pageCount: 1 };
+        this.loading = false;
+        this.changeDetector.detectChanges();
+      },
+      error: () => {
+        this.properties = [];
+        this.homeFeaturedText = '';
+        this.loading = false;
+        this.errorMessage = 'No se pudo conectar con la API local. Comprueba que el backend esté activo.';
+        this.changeDetector.detectChanges();
+      },
+    });
+  }
+
   private loadProperties() {
+    if (this.isHomeRoot() && !this.hasActiveFilters()) {
+      this.loadHomeFeatured();
+      return;
+    }
+    this.isHomeFeaturedMode = false;
     this.loading = true;
     this.errorMessage = '';
     this.api.getProperties(this.buildQuery()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({

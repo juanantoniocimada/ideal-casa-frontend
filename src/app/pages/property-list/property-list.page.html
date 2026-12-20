@@ -88,13 +88,13 @@
         <button class="mobile-filter-button" type="button" (click)="toggleMobileFilters()">Filtros</button>
       </div>
 
-      <div class="pagination-row" *ngIf="pagination.pageCount > 1">
+      <div class="pagination-row" *ngIf="!isHomeFeaturedMode && pagination.pageCount > 1">
         <button type="button" [disabled]="pagination.page <= 1" (click)="goToPage(pagination.page - 1)">« Anterior</button>
         <div class="page-numbers"><button type="button" *ngFor="let page of pageNumbers" [class.current]="pagination.page === page" (click)="goToPage(page)">{{ page }}</button></div>
         <button type="button" [disabled]="pagination.page >= pagination.pageCount" (click)="goToPage(pagination.page + 1)">Siguiente »</button>
       </div>
 
-      <div class="list-toolbar">
+      <div class="list-toolbar" *ngIf="!isHomeFeaturedMode">
         <button class="compare-button" type="button" disabled>Comparar</button>
         <label>Mostrar:
           <select [value]="pageSize" (change)="setPageSize($any($event.target).value)">
@@ -113,11 +113,15 @@
         </label>
       </div>
 
+      <div class="home-featured-header" *ngIf="isHomeFeaturedMode">
+        <h1 class="section-heading">Inmuebles en portada</h1>
+      </div>
+
       <div class="state-panel loading-state" *ngIf="loading"><span class="spinner"></span><p>Cargando inmuebles…</p></div>
       <div class="state-panel error-state" *ngIf="!loading && errorMessage"><strong>No se ha podido cargar el listado</strong><p>{{ errorMessage }}</p></div>
       <div class="state-panel empty-state" *ngIf="!loading && !errorMessage && properties.length === 0"><strong>No hay inmuebles para estos filtros</strong><p>Prueba a quitar algún filtro o buscar otra referencia.</p></div>
 
-      <section class="property-list" *ngIf="!loading && !errorMessage && properties.length">
+      <section class="property-list" [class.featured-grid]="isHomeFeaturedMode" *ngIf="!loading && !errorMessage && properties.length">
         <article class="property-card" *ngFor="let property of properties">
           <label class="compare-check" aria-label="Seleccionar para comparar"><input type="checkbox" disabled></label>
           <a class="card-image" [routerLink]="property.slug ? '/' + property.slug + '.html' : ['/properties', property.id]" [queryParams]="queryParamsForDetail" aria-label="Abrir detalle del inmueble">
@@ -136,7 +140,12 @@
         </article>
       </section>
 
-      <div class="pagination-row bottom-pagination" *ngIf="pagination.pageCount > 1">
+      <section class="home-featured-text" *ngIf="isHomeFeaturedMode && homeFeaturedText">
+        <h2 class="section-heading">Inmobiliaria en Ronda</h2>
+        <p class="home-featured-body">{{ homeFeaturedText }}</p>
+      </section>
+
+      <div class="pagination-row bottom-pagination" *ngIf="!isHomeFeaturedMode && pagination.pageCount > 1">
         <button type="button" [disabled]="pagination.page <= 1" (click)="goToPage(pagination.page - 1)">« Anterior</button>
         <div class="page-numbers"><button type="button" *ngFor="let page of pageNumbers" [class.current]="pagination.page === page" (click)="goToPage(page)">{{ page }}</button></div>
         <button type="button" [disabled]="pagination.page >= pagination.pageCount" (click)="goToPage(pagination.page + 1)">Siguiente »</button>
